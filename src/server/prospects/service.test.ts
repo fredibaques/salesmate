@@ -182,7 +182,7 @@ describe("saveProspects", () => {
       ),
     ).toBe(true);
     expect(csv).toMatch(
-      /\n\d+,Autos García,https:\/\/autosgarcia\.es,Málaga,Multimarca,140,No,ventas@autosgarcia\.es,,/,
+      /\n\d+,Autos García,https:\/\/autosgarcia\.es,Málaga,Multimarca,De 101 a 200,No,ventas@autosgarcia\.es,,/,
     );
     expect(csv.split("\r\n")[0]).toMatch(/,Fecha de registro$/);
     expect(csv).not.toContain("Motor Sur");

@@ -13,7 +13,8 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { z } from "zod";
-import { checkCell, formatCell, linkColumn, type BaseColumn, type RowKind } from "@/lib/prospect-columns";
+import { checkCell, linkColumn, type BaseColumn, type RowKind } from "@/lib/prospect-columns";
+import { exportFields } from "./export-fields";
 import { listOf, rangeOf, type RowFilter } from "@/lib/table-filters";
 import { audit } from "../audit";
 import type { Db } from "../db/client";
@@ -906,10 +907,9 @@ function csvCell(value: unknown): string {
 }
 
 /**
- * A base as CSV with its columns (BOM so Excel reads accents). Exporting
- * marks the new rows as exported.
+ * A table's rows as text, in its column order, for exports (CSV or another
+ * tool). Some columns are reshaped for the ERP (see `export-fields.ts`).
  */
-/** A table's rows as text, in its column order, for exports (CSV or another tool). */
 export async function tableForExport(
   db: Db,
   tenant: Pick<TenantContext, "orgId">,
@@ -945,6 +945,7 @@ export async function tableForExport(
         : v instanceof Date
           ? v.toISOString()
           : String(v);
+  const fields = base.columns.flatMap((column) => exportFields(column).map((field) => ({ column, field })));
   return {
     name: base.name,
     projectId: base.projectId,
@@ -953,7 +954,7 @@ export async function tableForExport(
       ...(base.rowKind === "person" ? ["Nombre"] : []),
       "Empresa",
       "Web",
-      ...base.columns.map((c) => c.name),
+      ...fields.map(({ field }) => field.name),
       "Fuentes",
       "Estado",
       "Fecha de registro",
@@ -964,7 +965,9 @@ export async function tableForExport(
         ...(base.rowKind === "person" ? [r.personName] : []),
         r.companyName,
         r.website,
-        ...base.columns.map((c) => (c.type === "link" ? r.parentName : formatCell(c, r.data[c.id]))),
+        ...fields.map(({ column, field }) =>
+          column.type === "link" ? r.parentName : field.value(r.data[column.id]),
+        ),
         r.sources,
         STATUS_LABELS[r.status],
         r.createdAt,
