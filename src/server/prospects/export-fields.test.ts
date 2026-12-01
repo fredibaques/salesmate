@@ -12,7 +12,10 @@ describe("export fields for Odoo", () => {
     expect(stockRange(200)).toBe("De 101 a 200");
     expect(stockRange(201)).toBe("De 201 a 500");
     expect(stockRange(500)).toBe("De 201 a 500");
-    expect(stockRange(23003)).toBe("Más de 500");
+    expect(stockRange(501)).toBe("De 501 a 1.000");
+    expect(stockRange(1000)).toBe("De 501 a 1.000");
+    expect(stockRange(1001)).toBe("Más de 1.000");
+    expect(stockRange(23003)).toBe("Más de 1.000");
     expect(stockRange(null)).toBe("");
     expect(stockRange(undefined)).toBe("");
   });
