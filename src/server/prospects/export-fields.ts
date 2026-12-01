@@ -17,8 +17,8 @@ export const STOCK_RANGES: { max: number; label: string }[] = [
   { max: 100, label: "De 51 a 100" },
   { max: 200, label: "De 101 a 200" },
   { max: 500, label: "De 201 a 500" },
-  { max: 1000, label: "De 501 a 1.000" },
-  { max: Number.POSITIVE_INFINITY, label: "Más de 1.000" },
+  { max: 1000, label: "De 501 a 1000" },
+  { max: Number.POSITIVE_INFINITY, label: "Más de 1000" },
 ];
 
 export const PROFESSIONAL_TYPES = {
